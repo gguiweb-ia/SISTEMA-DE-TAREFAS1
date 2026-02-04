@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Tarefas Escolares</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset e estilos gerais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #166088;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --border: #dee2e6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header e navegação */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Conteúdo principal */
+        main {
+            flex: 1;
+            padding: 2rem 0;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 i {
+            color: var(--primary);
+        }
+
+        /* Cards */
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Formulário */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .category-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .category-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid var(--border);
+            background-color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .category-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .category-btn.active {
+            border-color: var(--primary);
+            background-color: rgba(74, 111, 165, 0.1);
+            color: var(--primary);
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+        }
+
+        .page-inputs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .page-input {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: var(--dark);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--light);
+        }
+
+        /* Estatísticas */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            background-color: white;
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-card p {
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Filtros */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--border);
+            background-color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Lista de tarefas */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .task-item {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.2rem;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .task-subject {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        .task-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .task-content {
+            margin-bottom: 1rem;
+        }
+
+        .task-pages {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 0.8rem;
+        }
+
+        .page-badge {
+            background-color: #e9ecef;
+            color: var(--dark);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .task-description {
+            color: #555;
+            font-style: italic;
+            margin-top: 0.5rem;
+            padding-left: 0.5rem;
+            border-left: 3px solid var(--border);
+        }
+
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .task-category {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .category-rio {
+            background-color: rgba(74, 111, 165, 0.2);
+            color: var(--primary);
+        }
+
+        .category-caderno {
+            background-color: rgba(23, 162, 184, 0.2);
+            color: var(--info);
+        }
+
+        .task-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-pendente {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #856404;
+        }
+
+        .status-sucesso {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: #155724;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Últimas tarefas */
+        .recent-tasks {
+            margin-top: 2rem;
+        }
+
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .recent-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            background-color: white;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+
+        footer p {
+            margin: 0;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav ul {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .task-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .task-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .task-actions {
+                align-self: flex-end;
+            }
+
+            .category-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                justify-content: center;
+            }
+
+            .page-inputs {
+                flex-direction: column;
+            }
+
+            .page-input {
+                min-width: 100%;
+            }
+        }
+
+        /* Mensagens */
+        .message {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .message-success {
+            background-color: rgba(40, 167, 69, 0.2);
+            border-left: 4px solid var(--success);
+            color: #155724;
+        }
+
+        .message-error {
+            background-color: rgba(220, 53, 69, 0.2);
+            border-left: 4px solid var(--danger);
+            color: #721c24;
+        }
+
+        .close-message {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Sistema de Tarefas</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" id="nav-add" class="active"><i class="fas fa-plus-circle"></i> Adicionar Tarefa</a></li>
+                    <li><a href="#" id="nav-view"><i class="fas fa-list-check"></i> Visualizar Tarefas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Página 1: Adicionar Tarefas -->
+        <section id="add-page" class="page active">
+            <h2><i class="fas fa-plus-circle"></i> Adicionar Nova Tarefa</h2>
+            
+            <div class="card">
+                <form id="task-form">
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <div class="category-buttons">
+                            <button type="button" class="category-btn" data-category="Rio Educa">
+                                <i class="fas fa-laptop"></i> Rio Educa
+                            </button>
+                            <button type="button" class="category-btn" data-category="Caderno">
+                                <i class="fas fa-book"></i> Caderno
+                            </button>
+                        </div>
+                        <input type="hidden" id="category" name="category" value="Rio Educa" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subject">Matéria</label>
+                        <select id="subject" name="subject" required>
+                            <option value="">Selecione uma matéria</option>
+                            <option value="Matemática">Matemática</option>
+                            <option value="Português">Português</option>
+                            <option value="Ciências">Ciências</option>
+                            <option value="História">História</option>
+                            <option value="Geografia">Geografia</option>
+                            <option value="Inglês">Inglês</option>
+                            <option value="Artes">Artes</option>
+                            <option value="Educação Física">Educação Física</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pages-count">Quantidade de páginas</label>
+                        <input type="number" id="pages-count" name="pages-count" min="1" max="10" value="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Números das páginas</label>
+                        <div id="page-inputs-container" class="page-inputs">
+                            <input type="number" class="page-input" name="page-1" placeholder="Página 1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Descrição (opcional)</label>
+                        <textarea id="description" name="description" placeholder="Digite uma descrição para a tarefa..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar Tarefa
+                    </button>
+                </form>
+            </div>
+
+            <div class="recent-tasks">
+                <h2><i class="fas fa-history"></i> Últimas Tarefas Adicionadas</h2>
+                <div id="recent-tasks-list" class="recent-list">
+                    <!-- Últimas tarefas serão carregadas aqui -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Página 2: Visualizar Tarefas -->
+        <section id="view-page" class="page">
+            <h2><i class="fas fa-list-check"></i> Visualizar Tarefas</h2>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <i class="fas fa-tasks" style="color: var(--primary);"></i>
+                    <h3 id="total-tasks">0</h3>
+                    <p>Total de Tarefas</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                    <h3 id="completed-tasks">0</h3>
+                    <p>Tarefas Concluídas</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-laptop" style="color: var(--primary);"></i>
+                    <h3 id="rio-tasks">0</h3>
+                    <p>Tarefas Rio Educa</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-book" style="color: var(--info);"></i>
+                    <h3 id="caderno-tasks">0</h3>
+                    <p>Tarefas Caderno</p>
+                </div>
+            </div>
+
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">Todas</button>
+                <button class="filter-btn" data-filter="pending">Pendentes</button>
+                <button class="filter-btn" data-filter="completed">Concluídas</button>
+                <button class="filter-btn" data-filter="Rio Educa">Rio Educa</button>
+                <button class="filter-btn" data-filter="Caderno">Caderno</button>
+            </div>
+
+            <div id="tasks-list" class="task-list">
+                <!-- Tarefas serão carregadas aqui -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>GGUIWEB - Sistema de Organização de Tarefas Escolares</p>
+        </div>
+    </footer>
+
+    <script>
+        // Sistema de organização de tarefas escolares
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos do DOM
+            const navAdd = document.getElementById('nav-add');
+            const navView = document.getElementById('nav-view');
+            const addPage = document.getElementById('add-page');
+            const viewPage = document.getElementById('view-page');
+            const taskForm = document.getElementById('task-form');
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            const categoryInput = document.getElementById('category');
+            const pagesCountInput = document.getElementById('pages-count');
+            const pageInputsContainer = document.getElementById('page-inputs-container');
+            const subjectSelect = document.getElementById('subject');
+            const descriptionTextarea = document.getElementById('description');
+            const recentTasksList = document.getElementById('recent-tasks-list');
+            const tasksList = document.getElementById('tasks-list');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            
+            // Elementos de estatísticas
+            const totalTasksElement = document.getElementById('total-tasks');
+            const completedTasksElement = document.getElementById('completed-tasks');
+            const rioTasksElement = document.getElementById('rio-tasks');
+            const cadernoTasksElement = document.getElementById('caderno-tasks');
+            
+            // Estado da aplicação
+            let currentFilter = 'all';
+            let tasks = JSON.parse(localStorage.getItem('schoolTasks')) || [];
+            
+            // Inicializar com exemplos se não houver tarefas
+            if (tasks.length === 0) {
+                initializeSampleTasks();
+            }
+            
+            // Navegação entre páginas
+            navAdd.addEventListener('click', function(e) {
+                e.preventDefault();
+                switchPage('add');
+            });
+            
+            navView.addEventListener('click', function(e) {
+                e.preventDefault();
+                switchPage('view');
+                updateStatistics();
+                loadTasks();
+            });
+            
+            // Função para alternar entre páginas
+            function switchPage(page) {
+                // Remover classe active de todas as páginas e links
+                addPage.classList.remove('active');
+                viewPage.classList.remove('active');
+                navAdd.classList.remove('active');
+                navView.classList.remove('active');
+                
+                // Adicionar classe active à página e link selecionados
+                if (page === 'add') {
+                    addPage.classList.add('active');
+                    navAdd.classList.add('active');
+                } else {
+                    viewPage.classList.add('active');
+                    navView.classList.add('active');
+                }
+            }
+            
+            // Categoria - botões de seleção
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remover classe active de todos os botões
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Adicionar classe active ao botão clicado
+                    this.classList.add('active');
+                    
+                    // Atualizar o valor do campo oculto
+                    const category = this.getAttribute('data-category');
+                    categoryInput.value = category;
+                    
+                    // Preencher exemplos baseados na categoria
+                    fillExamples(category);
+                });
+            });
+            
+            // Preencher exemplos baseados na categoria
+            function fillExamples(category) {
+                if (category === 'Rio Educa') {
+                    subjectSelect.value = 'Matemática';
+                    pagesCountInput.value = 3;
+                    updatePageInputs();
+                    document.querySelectorAll('.page-input')[0].value = '150';
+                    document.querySelectorAll('.page-input')[1].value = '151';
+                    document.querySelectorAll('.page-input')[2].value = '152';
+                    descriptionTextarea.value = 'Exercícios de álgebra';
+                } else if (category === 'Caderno') {
+                    subjectSelect.value = 'Português';
+                    pagesCountInput.value = 2;
+                    updatePageInputs();
+                    document.querySelectorAll('.page-input')[0].value = '75';
+                    document.querySelectorAll('.page-input')[1].value = '76';
+                    descriptionTextarea.value = 'Redação sobre sustentabilidade';
+                }
+            }
+            
+            // Atualizar campos de número de páginas dinamicamente
+            pagesCountInput.addEventListener('input', updatePageInputs);
+            
+            function updatePageInputs() {
+                const count = parseInt(pagesCountInput.value) || 1;
+                pageInputsContainer.innerHTML = '';
+                
+                for (let i = 1; i <= count; i++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.className = 'page-input';
+                    input.name = `page-${i}`;
+                    input.placeholder = `Página ${i}`;
+                    input.required = true;
+                    input.min = 1;
+                    pageInputsContainer.appendChild(input);
+                }
+            }
+            
+            // Inicializar campos de página
+            updatePageInputs();
+            
+            // Submissão do formulário
+            taskForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Coletar dados do formulário
+                const category = categoryInput.value;
+                const subject = subjectSelect.value;
+                const pagesCount = parseInt(pagesCountInput.value);
+                const description = descriptionTextarea.value;
+                
+                // Coletar números das páginas
+                const pages = [];
+                for (let i = 1; i <= pagesCount; i++) {
+                    const pageInput = document.querySelector(`input[name="page-${i}"]`);
+                    if (pageInput && pageInput.value) {
+                        pages.push(pageInput.value);
+                    }
+                }
+                
+                // Validar dados
+                if (!subject || pages.length === 0) {
+                    showMessage('Por favor, preencha todos os campos obrigatórios.', 'error');
+                    return;
+                }
+                
+                // Criar objeto de tarefa
+                const task = {
+                    id: Date.now(),
+                    category: category,
+                    subject: subject,
+                    pages: pages,
+                    description: description,
+                    status: 'pending', // 'pending' ou 'completed'
+                    date: new Date().toLocaleDateString('pt-BR'),
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Adicionar tarefa à lista
+                tasks.unshift(task);
+                
+                // Salvar no localStorage
+                saveTasks();
+                
+                // Limpar formulário
+                taskForm.reset();
+                categoryInput.value = 'Rio Educa';
+                categoryButtons[0].classList.add('active');
+                categoryButtons[1].classList.remove('active');
+                updatePageInputs();
+                
+                // Atualizar visualização
+                updateRecentTasks();
+                
+                // Mostrar mensagem de sucesso
+                showMessage('Tarefa adicionada com sucesso!', 'success');
+                
+                // Atualizar estatísticas se estiver na página de visualização
+                if (viewPage.classList.contains('active')) {
+                    updateStatistics();
+                    loadTasks();
+                }
+            });
+            
+            // Função para exibir mensagens
+            function showMessage(text, type) {
+                // Remover mensagens existentes
+                const existingMessages = document.querySelectorAll('.message');
+                existingMessages.forEach(msg => msg.remove());
+                
+                // Criar elemento de mensagem
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message message-${type}`;
+                
+                // Conteúdo da mensagem
+                messageDiv.innerHTML = `
+                    <span>${text}</span>
+                    <button class="close-message"><i class="fas fa-times"></i></button>
+                `;
+                
+                // Adicionar ao topo da página atual
+                const currentPage = document.querySelector('.page.active');
+                currentPage.insertBefore(messageDiv, currentPage.firstChild);
+                
+                // Fechar mensagem ao clicar no botão
+                messageDiv.querySelector('.close-message').addEventListener('click', function() {
+                    messageDiv.remove();
+                });
+                
+                // Remover mensagem automaticamente após 5 segundos
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.remove();
+                    }
+                }, 5000);
+            }
+            
+            // Atualizar lista de tarefas recentes
+            function updateRecentTasks() {
+                // Pegar as 5 tarefas mais recentes
+                const recentTasks = tasks.slice(0, 5);
+                
+                // Limpar lista atual
+                recentTasksList.innerHTML = '';
+                
+                // Adicionar cada tarefa à lista
+                if (recentTasks.length === 0) {
+                    recentTasksList.innerHTML = '<p class="card">Nenhuma tarefa adicionada ainda.</p>';
+                    return;
+                }
+                
+                recentTasks.forEach(task => {
+                    const taskElement = document.createElement('div');
+                    taskElement.className = 'recent-item';
+                    
+                    const pagesText = task.pages.length > 1 
+                        ? `${task.pages.length} páginas` 
+                        : `Página ${task.pages[0]}`;
+                    
+                    taskElement.innerHTML = `
+                        <div>
+                            <strong>${task.subject}</strong> - ${task.category}
+                            <div style="font-size: 0.9rem; color: #666;">${pagesText}</div>
+                        </div>
+                        <div style="font-size: 0.9rem; color: #666;">${task.date}</div>
+                    `;
+                    
+                    recentTasksList.appendChild(taskElement);
+                });
+            }
+            
+            // Carregar tarefas com filtro aplicado
+            function loadTasks() {
+                // Limpar lista atual
+                tasksList.innerHTML = '';
+                
+                // Filtrar tarefas
+                let filteredTasks = tasks;
+                
+                if (currentFilter === 'pending') {
+                    filteredTasks = tasks.filter(task => task.status === 'pending');
+                } else if (currentFilter === 'completed') {
+                    filteredTasks = tasks.filter(task => task.status === 'completed');
+                } else if (currentFilter === 'Rio Educa' || currentFilter === 'Caderno') {
+                    filteredTasks = tasks.filter(task => task.category === currentFilter);
+                }
+                
+                // Ordenar por data (mais recentes primeiro)
+                filteredTasks.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                
+                // Mostrar mensagem se não houver tarefas
+                if (filteredTasks.length === 0) {
+                    tasksList.innerHTML = '<div class="card">Nenhuma tarefa encontrada com os filtros aplicados.</div>';
+                    return;
+                }
+                
+                // Adicionar cada tarefa à lista
+                filteredTasks.forEach(task => {
+                    const taskElement = createTaskElement(task);
+                    tasksList.appendChild(taskElement);
+                });
+            }
+            
+            // Criar elemento de tarefa para a lista
+            function createTaskElement(task) {
+                const taskElement = document.createElement('div');
+                taskElement.className = 'task-item';
+                taskElement.dataset.id = task.id;
+                
+                // Criar badges para as páginas
+                const pageBadges = task.pages.map(page => 
+                    `<span class="page-badge">${page}</span>`
+                ).join('');
+                
+                // Determinar classe de status
+                const statusClass = task.status === 'pending' ? 'status-pendente' : 'status-sucesso';
+                const statusText = task.status === 'pending' ? 'Pendente' : 'Sucesso';
+                const statusIcon = task.status === 'pending' ? 'fa-clock' : 'fa-check-circle';
+                
+                // Determinar classe de categoria
+                const categoryClass = task.category === 'Rio Educa' ? 'category-rio' : 'category-caderno';
+                
+                // Determinar texto do botão de ação
+                const actionText = task.status === 'pending' ? 'Já Fiz' : 'Pendente';
+                const actionIcon = task.status === 'pending' ? 'fa-check' : 'fa-rotate-left';
+                const actionClass = task.status === 'pending' ? 'btn-success' : 'btn-warning';
+                
+                taskElement.innerHTML = `
+                    <div class="task-header">
+                        <div class="task-subject">${task.subject}</div>
+                        <div class="task-date">${task.date}</div>
+                    </div>
+                    
+                    <div class="task-content">
+                        <div class="task-pages">
+                            ${pageBadges}
+                        </div>
+                        ${task.description ? `<div class="task-description">${task.description}</div>` : ''}
+                    </div>
+                    
+                    <div class="task-footer">
+                        <div>
+                            <span class="task-category ${categoryClass}">
+                                <i class="fas ${task.category === 'Rio Educa' ? 'fa-laptop' : 'fa-book'}"></i> ${task.category}
+                            </span>
+                            <span class="task-status ${statusClass}">
+                                <i class="fas ${statusIcon}"></i> ${statusText}
+                            </span>
+                        </div>
+                        
+                        <div class="task-actions">
+                            <button class="btn btn-outline toggle-status ${actionClass}" data-id="${task.id}">
+                                <i class="fas ${actionIcon}"></i> ${actionText}
+                            </button>
+                            <button class="btn btn-outline delete-task" data-id="${task.id}">
+                                <i class="fas fa-trash"></i> Excluir
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                return taskElement;
+            }
+            
+            // Atualizar estatísticas
+            function updateStatistics() {
+                const total = tasks.length;
+                const completed = tasks.filter(task => task.status === 'completed').length;
+                const rio = tasks.filter(task => task.category === 'Rio Educa').length;
+                const caderno = tasks.filter(task => task.category === 'Caderno').length;
+                
+                totalTasksElement.textContent = total;
+                completedTasksElement.textContent = completed;
+                rioTasksElement.textContent = rio;
+                cadernoTasksElement.textContent = caderno;
+            }
+            
+            // Aplicar filtros
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remover classe active de todos os botões
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Adicionar classe active ao botão clicado
+                    this.classList.add('active');
+                    
+                    // Atualizar filtro atual
+                    currentFilter = this.getAttribute('data-filter');
+                    
+                    // Recarregar tarefas com o filtro aplicado
+                    loadTasks();
+                });
+            });
+            
+            // Delegar eventos para os botões de ação (porque são criados dinamicamente)
+            document.addEventListener('click', function(e) {
+                // Alternar status (Já Fiz / Pendente)
+                if (e.target.classList.contains('toggle-status') || e.target.closest('.toggle-status')) {
+                    const button = e.target.classList.contains('toggle-status') ? e.target : e.target.closest('.toggle-status');
+                    const taskId = parseInt(button.dataset.id);
+                    
+                    toggleTaskStatus(taskId);
+                }
+                
+                // Excluir tarefa
+                if (e.target.classList.contains('delete-task') || e.target.closest('.delete-task')) {
+                    const button = e.target.classList.contains('delete-task') ? e.target : e.target.closest('.delete-task');
+                    const taskId = parseInt(button.dataset.id);
+                    
+                    deleteTask(taskId);
+                }
+            });
+            
+            // Alternar status da tarefa
+            function toggleTaskStatus(taskId) {
+                // Encontrar a tarefa pelo ID
+                const taskIndex = tasks.findIndex(task => task.id === taskId);
+                
+                if (taskIndex !== -1) {
+                    // Alternar status
+                    tasks[taskIndex].status = tasks[taskIndex].status === 'pending' ? 'completed' : 'pending';
+                    
+                    // Salvar alterações
+                    saveTasks();
+                    
+                    // Atualizar estatísticas
+                    updateStatistics();
+                    
+                    // Recarregar tarefas
+                    loadTasks();
+                    
+                    // Mostrar mensagem
+                    const status = tasks[taskIndex].status === 'pending' ? 'pendente' : 'concluída';
+                    showMessage(`Tarefa marcada como ${status}.`, 'success');
+                }
+            }
+            
+            // Excluir tarefa
+            function deleteTask(taskId) {
+                // Confirmar exclusão
+                if (!confirm('Tem certeza que deseja excluir esta tarefa?')) {
+                    return;
+                }
+                
+                // Encontrar a tarefa pelo ID
+                const taskIndex = tasks.findIndex(task => task.id === taskId);
+                
+                if (taskIndex !== -1) {
+                    // Remover tarefa
+                    tasks.splice(taskIndex, 1);
+                    
+                    // Salvar alterações
+                    saveTasks();
+                    
+                    // Atualizar estatísticas
+                    updateStatistics();
+                    
+                    // Recarregar tarefas
+                    loadTasks();
+                    
+                    // Atualizar tarefas recentes
+                    updateRecentTasks();
+                    
+                    // Mostrar mensagem
+                    showMessage('Tarefa excluída com sucesso.', 'success');
+                }
+            }
+            
+            // Salvar tarefas no localStorage
+            function saveTasks() {
+                localStorage.setItem('schoolTasks', JSON.stringify(tasks));
+            }
+            
+            // Inicializar com tarefas de exemplo
+            function initializeSampleTasks() {
+                const sampleTasks = [
+                    {
+                        id: 1,
+                        category: 'Rio Educa',
+                        subject: 'Matemática',
+                        pages: ['150', '151', '152'],
+                        description: 'Exercícios de álgebra',
+                        status: 'pending',
+                        date: '15/03/2023',
+                        createdAt: '2023-03-15T10:00:00'
+                    },
+                    {
+                        id: 2,
+                        category: 'Caderno',
+                        subject: 'Português',
+                        pages: ['75', '76'],
+                        description: 'Redação sobre sustentabilidade',
+                        status: 'completed',
+                        date: '14/03/2023',
+                        createdAt: '2023-03-14T14:30:00'
+                    },
+                    {
+                        id: 3,
+                        category: 'Rio Educa',
+                        subject: 'Ciências',
+                        pages: ['45'],
+                        description: 'Leitura sobre células',
+                        status: 'pending',
+                        date: '16/03/2023',
+                        createdAt: '2023-03-16T09:15:00'
+                    },
+                    {
+                        id: 4,
+                        category: 'Caderno',
+                        subject: 'História',
+                        pages: ['102', '103'],
+                        description: 'Resumo sobre Segunda Guerra Mundial',
+                        status: 'completed',
+                        date: '13/03/2023',
+                        createdAt: '2023-03-13T16:45:00'
+                    },
+                    {
+                        id: 5,
+                        category: 'Rio Educa',
+                        subject: 'Geografia',
+                        pages: ['88', '89', '90'],
+                        description: 'Exercícios sobre clima',
+                        status: 'pending',
+                        date: '17/03/2023',
+                        createdAt: '2023-03-17T11:20:00'
+                    }
+                ];
+                
+                tasks = sampleTasks;
+                saveTasks();
+            }
+            
+            // Inicializar a aplicação
+            updateRecentTasks();
+            updateStatistics();
+            
+            // Preencher exemplos iniciais
+            fillExamples('Rio Educa');
+        });
+    </script>
+</body>
+</html>
